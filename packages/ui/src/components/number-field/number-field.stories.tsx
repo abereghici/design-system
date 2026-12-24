@@ -69,6 +69,42 @@ Default.test(
   },
 );
 
+Default.test(
+  "stops at the last step when the maximum isn't on one",
+  { args: { defaultValue: 6, min: 0, max: 10, step: 3 } },
+  async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "Seats" });
+
+    await userEvent.click(canvas.getByRole("button", { name: "Increase" }));
+    await expect(input).toHaveValue("9");
+    await expect(canvas.getByRole("button", { name: "Increase" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.type(input, "{End}{ArrowUp}");
+    await expect(input).toHaveValue("9");
+  },
+);
+
+Default.test(
+  "keeps the decimals of a step too small to print without an exponent",
+  {
+    args: {
+      defaultValue: 0,
+      min: 0,
+      max: 1,
+      step: 1e-7,
+      formatOptions: { maximumFractionDigits: 7 },
+    },
+  },
+  async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "Seats" });
+
+    await userEvent.type(input, "{ArrowUp}{ArrowUp}{ArrowUp}");
+    await expect(input).toHaveValue("0.0000003");
+  },
+);
+
 Default.test("keeps the step buttons out of the tab order", async ({ canvas, userEvent }) => {
   await userEvent.tab();
   await expect(canvas.getByRole("textbox", { name: "Seats" })).toHaveFocus();

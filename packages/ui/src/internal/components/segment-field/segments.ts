@@ -25,6 +25,8 @@ export interface SegmentModel<Part extends string, Value> {
   readonly input: "date" | "time";
   /** The value in the native input's format, such as "2026-10-24" or "14:30". */
   readonly serialize: (value: Value) => string;
+  /** The value of a text in ISO format; throws for any other text. */
+  readonly parse: (text: string) => Value;
 }
 
 export interface Comparable<Value> {

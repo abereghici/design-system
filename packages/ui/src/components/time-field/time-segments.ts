@@ -53,6 +53,7 @@ function build(locale: string | undefined): SegmentModel<TimePart, Temporal.Plai
     now: () => Temporal.Now.plainTimeISO(),
     input: "time",
     serialize: (time) => time.toString({ smallestUnit: "minute" }),
+    parse: (text) => Temporal.PlainTime.from(text),
   };
 }
 

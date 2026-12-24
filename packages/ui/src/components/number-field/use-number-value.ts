@@ -85,8 +85,9 @@ export function useNumberValue({
     return parsed !== null && Number.isNaN(parsed) ? committed : parsed;
   };
 
+  const snap = (next: number) => snapValueToStep(next, min, max, step);
   const settle = (next: number | null, reason: Reason, event: SyntheticEvent) => {
-    commit(next === null ? null : snapValueToStep(next, min, max, step), reason, event);
+    commit(next === null ? null : snap(next), reason, event);
   };
 
   return {
@@ -97,7 +98,8 @@ export function useNumberValue({
     display: text ?? (committed === null ? "" : formatter.format(committed)),
     setText,
     atBound: (direction: Direction) =>
-      committed !== null && committed === (direction === 1 ? max : min),
+      committed !== null &&
+      (direction === 1 ? committed >= snap(max ?? Infinity) : committed === min),
     step: (direction: Direction, event: SyntheticEvent) => {
       const reason = direction === 1 ? "increment-press" : "decrement-press";
 
