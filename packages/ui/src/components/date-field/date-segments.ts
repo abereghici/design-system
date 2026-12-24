@@ -37,5 +37,6 @@ export function useDateSegments(): SegmentModel<DatePart, Temporal.PlainDate> {
     now: () => Temporal.Now.plainDateISO(),
     input: "date",
     serialize: (date) => date.toString(),
+    parse: (text) => Temporal.PlainDate.from(text, { overflow: "reject" }),
   };
 }

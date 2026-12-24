@@ -135,6 +135,7 @@ function Segment<Part extends string, Value extends Comparable<Value>>({
       onChange={(event) => {
         editing.onChange(part, event);
       }}
+      onPaste={editing.onPaste}
       onKeyDown={(event) => {
         editing.onKeyDown(part, event);
       }}

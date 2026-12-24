@@ -71,6 +71,18 @@ Default.test(
 );
 
 Default.test(
+  "pastes a time with its day period, or in 24 hours",
+  async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("spinbutton", { name: "hour" }));
+    await userEvent.paste("9:30 pm");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(time("21:30"), expect.anything());
+    await userEvent.paste("14:05");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(time("14:05"), expect.anything());
+    await expect(canvas.getByRole("spinbutton", { name: "AM/PM" })).toHaveValue("PM");
+  },
+);
+
+Default.test(
   "shows ro-RO time in 24 hours, and types midnight",
   { globals: { locale: "ro-RO" }, args: { label: "Ora de început" } },
   async ({ args, canvas, userEvent }) => {

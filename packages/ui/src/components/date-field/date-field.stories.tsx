@@ -4,7 +4,7 @@ import { Temporal } from "temporal-polyfill";
 import { submitted, withForm } from "#.storybook/decorators/with-form.tsx";
 import { withWidth } from "#.storybook/decorators/with-width.tsx";
 import preview from "#.storybook/preview.tsx";
-import { confirmComposition } from "#.storybook/test/trusted.ts";
+import { confirmComposition, deleteWithoutKey } from "#.storybook/test/trusted.ts";
 
 import { DateField } from "./date-field.tsx";
 import type { DateFieldChangeEventDetails } from "./date-field.tsx";
@@ -139,6 +139,42 @@ Default.test(
 );
 
 Default.test(
+  "erases with an Android keyboard, whose Backspace names no key",
+  { args: { defaultValue: date("2026-10-24") } },
+  async ({ canvas, userEvent }) => {
+    const day = canvas.getByRole<HTMLInputElement>("spinbutton", { name: "day" });
+
+    await userEvent.click(day);
+    deleteWithoutKey(day);
+    await waitFor(() => expect(day).toHaveValue("2"));
+    deleteWithoutKey(day);
+    await waitFor(() => expect(day).toHaveValue(""));
+  },
+);
+
+Default.test(
+  "pastes a whole date, in the locale's order or as ISO, and ignores any other text",
+  { args: { defaultValue: date("2026-10-24") } },
+  async ({ args, canvas, userEvent }) => {
+    const day = canvas.getByRole("spinbutton", { name: "day" });
+
+    await userEvent.click(day);
+
+    for (const text of ["24/10/2026", "2/31/2026", "10/24/26", "2026-02-31"])
+      await userEvent.paste(text);
+
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.paste("10/4/2026");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(
+      date("2026-10-04"),
+      expect.anything(),
+    );
+    await userEvent.paste("2025-12-31");
+    await expect(day).toHaveValue("31");
+  },
+);
+
+Default.test(
   "moves between segments with Left and Right, swapped in RTL",
   { globals: { dir: "rtl" } },
   async ({ canvas, userEvent }) => {
@@ -183,6 +219,7 @@ Default.test(
     await expect(day).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(day);
     await userEvent.keyboard("{ArrowUp}5");
+    await userEvent.paste("2025-12-31");
     await expect(day).toHaveValue("24");
   },
 );

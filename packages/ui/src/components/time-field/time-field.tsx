@@ -52,7 +52,8 @@ export type TimeFieldProps = Omit<SizedWrapperProps, "validate"> &
 /**
  * Types a time of day by keyboard, as hour and minute segments in the user's language and its 12-
  * or 24-hour clock, such as an opening time. Its value is a `Temporal.PlainTime`, with no date or
- * time zone. It submits with the form and validates like any input.
+ * time zone. Pasting a whole time fills every segment. It submits with the form and validates like
+ * any input.
  *
  * Tier 2: shows its final content before hydration and works after it; with JavaScript off, the
  * browser's own time input takes its place.

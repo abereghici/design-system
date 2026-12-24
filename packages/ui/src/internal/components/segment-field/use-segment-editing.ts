@@ -1,10 +1,18 @@
 import { useLayoutEffect, useRef } from "react";
-import type { ChangeEvent, FocusEvent, KeyboardEvent, PointerEvent, RefObject } from "react";
+import type {
+  ChangeEvent,
+  ClipboardEvent,
+  FocusEvent,
+  KeyboardEvent,
+  PointerEvent,
+  RefObject,
+} from "react";
 
 import { isComposing, trackComposition } from "../../interactions/composition.ts";
 import { mergeProps } from "../../utils/merge-props.ts";
 import { closestInputBase } from "../input-base/input-base.tsx";
 
+import { parseSegments } from "./parse-segments.ts";
 import { erasePart, stepKey, typeDigit, typeLetter } from "./segments.ts";
 import type { Comparable, SegmentModel, Segments } from "./segments.ts";
 import type { Buffer, Reason, useSegmentValue } from "./use-segment-value.ts";
@@ -152,6 +160,35 @@ function pressKey<Part extends string, Value extends Comparable<Value>>(
   else if (!blocked && stepped !== null) context.change(stepped, null, "keyboard", nativeEvent);
 }
 
+/** Fills every segment from the text of a whole value; `false` when the text isn't one. */
+function fill<Part extends string, Value extends Comparable<Value>>(
+  { model, change }: Context<Part, Value>,
+  text: string,
+  event: Event,
+) {
+  const segments = parseSegments(model, text);
+
+  if (segments === null) return false;
+
+  change(segments, null, "input-change", event);
+
+  return true;
+}
+
+/** An edit the keydown didn't name: Android's Backspace, a cut, or a text inserted at once. */
+function input<Part extends string, Value extends Comparable<Value>>(
+  context: Context<Part, Value>,
+  part: Part,
+  event: InputEvent,
+) {
+  const { inputType, data } = event;
+
+  if (inputType.startsWith("delete")) {
+    erase(context, part, inputType === "deleteContentBackward" ? "Backspace" : "Delete", event);
+  } else if (data?.length === 1) typeChar(context, part, data, event);
+  else if (data !== null) fill(context, data, event);
+}
+
 /** Whether the user or the app changed the value, so that leaving the segments commits it. */
 function useEdited(committed: string | undefined) {
   const edited = useRef(false);
@@ -234,9 +271,14 @@ export function useSegmentEditing<Part extends string, Value extends Comparable<
     onChange: (part: Part, { nativeEvent }: ChangeEvent<HTMLInputElement>) => {
       if (blocked || !(nativeEvent instanceof InputEvent) || nativeEvent.isComposing) return;
 
-      const char = nativeEvent.data ?? "";
+      input(context, part, nativeEvent);
+    },
+    onPaste: (event: ClipboardEvent<HTMLInputElement>) => {
+      if (blocked) return;
 
-      if (char.length === 1) typeChar(context, part, char, nativeEvent);
+      const text = event.clipboardData.getData("text/plain");
+
+      if (fill(context, text, event.nativeEvent)) event.preventDefault();
     },
     onKeyDown: (part: Part, event: KeyboardEvent<HTMLInputElement>) => {
       pressKey(context, part, event, blocked, field.submit);
