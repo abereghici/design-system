@@ -87,6 +87,17 @@ Default.test(
 );
 
 Default.test(
+  "stops at the last step when the maximum isn't on one",
+  { args: { defaultValue: 6, min: 0, max: 10, step: 3 } },
+  async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    await userEvent.keyboard("{End}");
+    await expect(canvas.getByRole("slider", { name: "Volume" })).toHaveValue("9");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(9, expect.anything());
+  },
+);
+
+Default.test(
   "takes large steps with Page Up, Page Down and Shift, and jumps with Home and End",
   async ({ canvas, userEvent }) => {
     const slider = canvas.getByRole("slider", { name: "Volume" });
