@@ -6,10 +6,6 @@ catalogMode: strict
 catalogPrune: true
 trustPolicy: no-downgrade
 
-# semver 6.3.1 (via react-docgen > @babel/core) fails `trustPolicy: no-downgrade`.
-trustPolicyExclude:
-  - semver@6.3.1
-
 # pnpm already installs esbuild's platform binary; its postinstall only re-checks it.
 allowBuilds:
   esbuild: false
@@ -41,7 +37,7 @@ catalog:
   babel-plugin-react-compiler: 1.0.0
   fflate: 0.8.3
   fontkit: 2.0.4
-  next: 16.4.5
+  next: 16.5.3
   oxfmt: 0.74.0
   oxlint: 1.89.0
   oxlint-tsgolint: 7.0.2004
@@ -57,7 +53,7 @@ catalog:
   temporal-polyfill: 1.0.6
   turbo: 2.11.10
   typescript: 7.0.2
-  vite: 8.3.5
+  vite: 8.4.5
   vitest: 5.0.5
   web-features: 3.44.0
   "@tsdown/css": 0.23.4
@@ -70,6 +66,9 @@ minimumReleaseAgeExclude:
 
 # GHSA-3g3m-2fjr-6pw4: glob <= 14.0.1; style-dictionary and @storybook/react-vite still pull glob 13.
 # GHSA-g3hv-75wg-m249: minimatch < 11.0.1; eslint (via @stylistic/eslint-plugin) still pulls minimatch 10.
+# GHSA-42h4-gpjh-8xhf, GHSA-4x64-245j-54h4: domutils < 4.1.0, css-what < 8.1.0; svgo still pulls css-select 6 and css-what 7.
 overrides:
+  css-select: 7.0.0
+  css-what: 8.1.0
   glob: 14.0.6
-  minimatch: 11.0.7
+  minimatch: 11.0.22
