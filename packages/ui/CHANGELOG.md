@@ -1,5 +1,12 @@
 # @abereghici/ui
 
+## 0.3.1
+
+### Patch Changes
+
+- 5aebcce: NumberField and Slider: Stop at the last step when `max` isn't on one, as the browser's own inputs do, and keep the decimals of very small steps.
+- a7617cf: DateField, TimeField, DatePicker and DateRangePicker: Pasting a whole date or time fills every segment, and Backspace works on Android keyboards.
+
 ## 0.3.0
 
 ### Minor Changes
